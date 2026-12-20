@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>満腹グルメクリッカー Ver.ζ</title>
+<style>
+  * { box-sizing: border-box; }
+  body { min-height: 100vh; text-align: center; font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif; margin: 0; padding: 12px 10px 60px; background: #fff8e7; transition: background .5s; user-select: none; -webkit-user-select: none; touch-action: manipulation; color: #3e2723; }
+  #name-modal, #noti-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; justify-content: center; align-items: center; z-index: 999; }
+  #name-modal.show, #noti-modal.show { display: flex; }
+  .modal-box { background: #fff8e7; border: 4px solid #ff9800; border-radius: 20px; padding: 20px; width: 300px; max-width: 92vw; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+  .modal-box h2, .modal-box h3 { margin: 0 0 8px; font-size: 18px; color: #e65100; }
+  #init-name { width: 210px; padding: 8px 10px; font-size: 16px; border: 2px solid #ffb74d; border-radius: 10px; text-align: center; margin: 8px 0 12px; }
+  #start-btn { padding: 10px 22px; font-size: 15px; font-weight: bold; background: linear-gradient(180deg, #ffb74d, #ff9800); border: 2px solid #e65100; border-radius: 12px; color: #fff; text-shadow: 1px 1px 0 #bf360c; cursor: pointer; }
+
+  /* 右上ハンバーガーメニュー */
+  #menu-btn { position: fixed; top: 8px; right: 10px; z-index: 960; width: 40px; height: 40px; border-radius: 12px; background: rgba(62,39,35,0.9); color: #ffd54f; border: 2px solid #ffd54f; font-size: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; }
+  #nav-drawer { position: fixed; top: 0; right: -270px; width: 255px; max-width: 80vw; height: 100vh; background: #fff8e7; border-left: 3px solid #ff9800; box-shadow: -6px 0 20px rgba(0,0,0,0.25); z-index: 980; padding: 16px 12px 24px; transition: right 0.25s ease; text-align: left; overflow-y: auto; }
+  #nav-drawer.open { right: 0; }
+  #drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 970; }
+  #drawer-backdrop.open { display: block; }
+  .drawer-title { font-size: 15px; font-weight: bold; color: #e65100; margin: 4px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #ffe0b2; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-link { display: block; width: 100%; text-align: left; padding: 9px 10px; margin-bottom: 6px; border-radius: 10px; border: 1px solid #ffcc80; background: #fff; color: #3e2723; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .drawer-link:hover { background: #fff3e0; }
+
+  #game-header { max-width: 360px; margin: 34px auto 8px; padding: 10px 12px; background: linear-gradient(135deg, #ff9800, #ff5722); border-radius: 18px; box-shadow: 0 4px 0 #d84315, 0 6px 12px rgba(0,0,0,0.15); color: #fff; }
+  #game-title { margin: 0 0 6px; font-size: 19px; letter-spacing: 1px; text-shadow: 2px 2px 0 #bf360c; }
+  #player-bar { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
+  #edit-name-btn { font-size: 10px; padding: 2px 6px; border-radius: 8px; border: 1px solid #fff; background: rgba(255,255,255,0.25); color: #fff; cursor: pointer; }
+  .lv-badge { background: #ffd54f; color: #3e2723; padding: 2px 10px; border-radius: 12px; font-size: 13px; border: 1px solid #f57f17; }
+  .exp-wrap { width: 90%; height: 8px; background: rgba(0,0,0,0.25); border-radius: 6px; margin: 0 auto 3px; overflow: hidden; }
+  #exp-bar { width: 0%; height: 100%; background: #fff59d; transition: width 0.2s; }
+  #exp-text { font-size: 10px; opacity: 0.95; }
+  #msg { min-height: 20px; margin: 6px 0; color: #e65100; font-weight: bold; font-size: 13px; }
+  #stage-bar { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 6px auto; }
+  .stage-label { font-weight: bold; font-size: 15px; background: rgba(255,255,255,0.8); padding: 5px 14px; border-radius: 20px; border: 2px solid #ffcc80; }
+  .nav-btn { background: #fff; border: 2px solid #ffb74d; border-radius: 12px; padding: 5px 10px; font-weight: bold; color: #e65100; cursor: pointer; }
+  .nav-btn:disabled { opacity: 0.4; cursor: default; }
+  #status-card { max-width: 340px; margin: 10px auto; padding: 10px 14px; background: rgba(255,255,255,0.92); border-radius: 16px; border: 2px solid #ffe0b2; box-shadow: 0 3px 8px rgba(0,0,0,0.06); }
+  .main-score { font-size: 26px; font-weight: bold; color: #d84315; margin-bottom: 4px; }
+  .sub-stats, .time-stats { display: flex; justify-content: center; gap: 14px; font-size: 12px; margin-top: 4px; }
+  .total-stats { font-size: 12px; color: #6d4c41; margin-top: 2px; }
+  #area { position: relative; overflow: hidden; width: 250px; height: 175px; margin: 12px auto; background: radial-gradient(circle, #ffffff 40%, #fff3e0 100%); border: 5px solid #ffa726; border-radius: 28px; box-shadow: 0 6px 0 #fb8c00, 0 10px 16px rgba(0,0,0,0.12); display: flex; justify-content: center; align-items: center; cursor: pointer; }
+  #btn { font-size: 95px; pointer-events: none; display: inline-block; z-index: 2; }
+  .pop { animation: pop .18s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.28); } }
+  .drop-food { position: absolute; font-size: 24px; pointer-events: none; z-index: 3; animation: foodFall 0.75s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; }
+  @keyframes foodFall { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); } 25% { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.4), -85%) scale(1.05) rotate(calc(var(--rot) * 0.3)); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), 95px) scale(0.85) rotate(var(--rot)); } }
+  .fnum { position: absolute; z-index: 4; font-size: 22px; font-weight: bold; color: #ff6f00; text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff; pointer-events: none; animation: fup .7s ease-out forwards; }
+  @keyframes fup { 0% { opacity: 1; transform: translate(-50%,-50%) scale(.8); } 50% { opacity: 1; transform: translate(-50%,-120%) scale(1.2); } 100% { opacity: 0; transform: translate(-50%,-180%); } }
+  #robo-box { max-width: 340px; margin: 14px auto; padding: 10px 12px; background: #e1f5fe; border: 2px solid #0288d1; border-radius: 16px; box-shadow: 0 3px 6px rgba(0,0,0,0.06); }
+  .robo-bar-wrap { width: 85%; height: 7px; background: rgba(2, 136, 209, 0.2); border-radius: 5px; margin: 6px auto 2px; overflow: hidden; }
+  #robo-bar { width: 0%; height: 100%; background: #0288d1; transition: width 0.25s linear; }
+  #reb { max-width: 340px; margin: 14px auto; padding: 12px; background: #fffde7; border: 2px solid #fbc02d; border-radius: 16px; box-shadow: 0 3px 6px rgba(0,0,0,0.06); }
+  #rBtn { margin-top: 7px; padding: 8px 16px; font-weight: bold; background: linear-gradient(180deg, #ffe082, #ffca28); border: 2px solid #f57f17; border-radius: 10px; box-shadow: 0 2px 0 #e65100; cursor: pointer; color: #3e2723; }
+  #rBtn:disabled { background: #eee; border-color: #ccc; box-shadow: none; color: #999; cursor: default; }
+  .sec-title { margin: 18px 0 8px; font-size: 15px; color: #4e342e; scroll-margin-top: 54px; }
+  .panel-card { max-width: 340px; margin: 8px auto; padding: 12px; border-radius: 16px; box-shadow: 0 3px 6px rgba(0,0,0,0.06); scroll-margin-top: 54px; }
+  .shop-row { display: flex; justify-content: center; align-items: stretch; gap: 6px; width: 340px; max-width: 100%; margin: 7px auto; }
+  .sbtn { flex: 1; padding: 10px 6px; font-size: 12px; font-weight: bold; background: #fff; border: 2px solid #ffcc80; border-radius: 10px; box-shadow: 0 2px 0 #ffb74d; cursor: pointer; color: #3e2723; }
+  .sbtn:disabled { opacity: 0.55; box-shadow: none; cursor: default; }
+  .sbtn.mul { background: #fff8e1; border-color: #ffa000; box-shadow: 0 2px 0 #ff8f00; color: #e65100; }
+  .x10-btn { padding: 6px 10px; font-size: 11px; font-weight: bold; background: linear-gradient(180deg, #ffab40, #ff6d00); border: 2px solid #e65100; border-radius: 10px; box-shadow: 0 2px 0 #bf360c; color: #fff; cursor: pointer; white-space: nowrap; animation: pop .2s ease-out; }
+  .gbtn { display: block; width: 340px; max-width: 100%; margin: 7px auto; padding: 10px; font-size: 13px; cursor: pointer; background: linear-gradient(135deg, #fff9c4, #ffe082); border: 2px solid #f57f17; border-radius: 10px; box-shadow: 0 2px 0 #e65100; font-weight: bold; color: #4e342e; }
+  .gbtn.robo { background: linear-gradient(135deg, #e1f5fe, #81d4fa); border-color: #0288d1; box-shadow: 0 2px 0 #01579b; color: #01579b; }
+  .gbtn:disabled { opacity: 0.5; box-shadow: none; cursor: default; }
+  #dex { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 350px; margin: 10px auto; }
+  .card { background: rgba(255,255,255,0.95); border: 2px solid #ffcc80; border-radius: 12px; padding: 6px 2px; font-size: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+  .card.lk { background: rgba(0,0,0,0.06); border-color: #ccc; color: #888; font-weight: normal; cursor: default; box-shadow: none; }
+  .emo { font-size: 26px; display: block; margin-bottom: 2px; }
+  #rank-box { max-width: 340px; margin: 10px auto; padding: 12px; background: rgba(255,255,255,0.95); border: 2px solid #ff9800; border-radius: 16px; box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+  .rank-tabs { display: flex; gap: 5px; margin-bottom: 8px; }
+  .rtab { flex: 1; padding: 6px 2px; font-size: 11px; font-weight: bold; border: 2px solid #ffcc80; border-radius: 8px; background: #fff8e1; color: #6d4c41; cursor: pointer; }
+  .rtab.active { background: #ff9800; border-color: #e65100; color: #fff; }
+  #rank-list { text-align: left; font-size: 12px; min-height: 80px; margin-bottom: 8px; }
+  .rank-row { padding: 5px 6px; border-bottom: 1px solid #ffe0b2; display: flex; justify-content: space-between; }
+  .rank-row.me { background: #fff9c4; font-weight: bold; color: #d84315; border-radius: 6px; }
+  #send-rank-btn { width: 100%; padding: 8px; font-weight: bold; font-size: 13px; background: linear-gradient(180deg, #81c784, #4caf50); border: 2px solid #2e7d32; border-radius: 10px; color: #fff; cursor: pointer; }
+  body.sp-bg { background-size: 300% 300% !important; animation: spFlow 9s ease infinite; }
+  @keyframes spFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+  .golden-spice { position: fixed; z-index: 950; font-size: 42px; cursor: pointer; filter: drop-shadow(0 0 10px #ffd54f) drop-shadow(0 0 18px #ff9800); animation: spiceFloat 1.4s ease-in-out infinite alternate; transition: transform 0.15s; }
+  .golden-spice:active { transform: scale(1.4); }
+  @keyframes spiceFloat { 0% { transform: translateY(0) rotate(-10deg) scale(1); } 100% { transform: translateY(-14px) rotate(10deg) scale(1.12); } }
+
+  /* ミニゲーム用 */
+  #mg-arena { position: relative; height: 140px; background: #fffde7; border: 2px solid #fbc02d; border-radius: 12px; margin: 8px 0; overflow: hidden; }
+  #mg-target { position: absolute; font-size: 38px; cursor: pointer; user-select: none; transform: translate(-50%, -50%); transition: transform 0.08s; }
+  #mg-target:active { transform: translate(-50%, -50%) scale(1.25); }
+  .mini-btn { padding: 6px 12px; font-size: 12px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<!-- 左上のバージョン＆通知ボタン -->
+<div style="position:fixed;top:8px;left:10px;display:flex;align-items:center;gap:6px;z-index:900">
+  <div style="background:rgba(62,39,35,0.85);color:#ffd54f;font-size:11px;font-weight:bold;padding:3px 9px;border-radius:10px">Ver.ζ</div>
+  <button id="noti-btn" style="position:relative;background:rgba(62,39,35,0.85);color:#fff;border:1px solid #ffd54f;border-radius:10px;padding:2px 8px;font-size:12px;cursor:pointer">
+    🔔<span id="noti-dot" style="position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#ff1744;border-radius:50%;border:1px solid #fff"></span>
+  </button>
+</div>
+
+<!-- 右上の三本線メニュー＆ドロワー -->
+<button id="menu-btn" aria-label="メニューを開く">☰</button>
+<div id="drawer-backdrop"></div>
+<nav id="nav-drawer" aria-label="移動メニュー">
+  <div class="drawer-title">
+    <span>🧭 メニュー（Ver.ζ）</span>
+    <button id="close-drawer" style="background:none;border:none;font-size:16px;font-weight:bold;color:#e65100;cursor:pointer">✕</button>
+  </div>
+  <button class="drawer-link" data-jump="#sec-skills">🌳 スキルツリー</button>
+  <button class="drawer-link" data-jump="#sec-raid">🐉 レイドボス共闘</button>
+  <button class="drawer-link" data-jump="#sec-minigame">🎮 ミニゲーム</button>
+  <button class="drawer-link" data-jump="#sec-invest">📈 ギャンブル・投資</button>
+  <button class="drawer-link" data-jump="#sec-spice">🧪 秘伝の調味料ラボ</button>
+  <button class="drawer-link" data-jump="#sec-gacha">🎰 料理人ガチャ</button>
+  <button class="drawer-link" data-jump="#sec-rank">🏆 オンラインランキング</button>
+  <button class="drawer-link" data-jump="#sec-survey">💌 機能リクエストアンケート</button>
+</nav>
+
+<!-- お知らせモーダル -->
+<div id="noti-modal">
+  <div class="modal-box" style="text-align:left;max-height:75vh;overflow-y:auto">
+    <h3 style="text-align:center">📢 お知らせ・更新情報</h3>
+    <div id="noti-list" style="font-size:12px;line-height:1.5;color:#3e2723"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button id="close-noti" style="padding:8px 20px;font-weight:bold;background:#ff9800;border:2px solid #e65100;border-radius:10px;color:#fff;cursor:pointer">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 名前入力モーダル -->
+<div id="name-modal" class="show">
+  <div class="modal-box">
+    <h2>🍽️ 満腹グルメクリッカー 👑</h2>
+    <p style="font-size:13px;color:#5d4037">あなたのシェフ名を入力してスタート！</p>
+    <input id="init-name" type="text" placeholder="例：たろう" maxlength="10"><br>
+    <button id="start-btn">🍳 ゲームを始める！</button>
+  </div>
+</div>
+
+<header id="game-header">
+  <h2 id="game-title">🍽️ 満腹グルメクリッカー 👑</h2>
+  <div id="player-bar">
+    <span>👨‍🍳 <b id="p-name">ゲスト</b>シェフ</span>
+    <button id="edit-name-btn">✏️変更</button>
+    <span class="lv-badge">Lv.<b id="p-lv">1</b></span>
+  </div>
+  <div id="shop-rank-badge" style="display:inline-block;background:rgba(255,255,255,0.22);border:1px solid #ffe082;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:bold;margin-bottom:5px">🏪 屋台（効率 ×1.0倍）</div>
+  <div class="exp-wrap"><div id="exp-bar"></div></div>
+  <div id="exp-text">次のLvまで: あと 100</div>
+</header>
+
+<p id="msg"></p>
+<div id="stage-bar">
+  <button id="prev" class="nav-btn">◀ 前へ</button>
+  <span class="stage-label">ステージ <span id="st">1</span>：<span id="stName">食パン</span></span>
+  <button id="next" class="nav-btn">次へ ▶</button>
+</div>
+
+<div id="status-card">
+  <div class="main-score">所持数: <span id="sc">0</span></div>
+  <div class="sub-stats"><span>👆 クリック: <b><span id="pw">1</span></b></span><span>⏱️ 自動: <b><span id="au">0</span>/秒</b></span></div>
+  <div class="total-stats">累計: <b><span id="tt">0</span></b>（次の進化: <span id="nx">あと 1万</span>）</div>
+  <div class="time-stats"><span>🕒 プレイ: <b id="play-time">00:00</b></span><span>⚡ 1億到達: <b id="rta-time">未達成</b></span></div>
+</div>
+
+<div id="area"><span id="btn">🍞</span></div>
+
+<div id="combo-box" style="max-width:250px;margin:0 auto 8px;background:rgba(255,255,255,0.9);border:2px solid #ff7043;border-radius:12px;padding:4px 10px;font-size:12px;font-weight:bold;color:#d84315">
+  🔥 <span id="combo-text">0 COMBO (×1.0倍)</span>
+  <div style="width:100%;height:6px;background:#ffccbc;border-radius:4px;margin-top:3px;overflow:hidden"><div id="combo-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#ff9800,#ff1744);transition:width 0.1s"></div></div>
+</div>
+
+<div id="robo-box">
+  <div style="font-weight:bold;font-size:14px;color:#0277bd">🤖 調理ロボット <span id="robo-lv-badge">未解放 (Lv.0/50)</span></div>
+  <div id="robo-desc" style="font-size:12px;color:#01579b;margin:4px 0">ゴールドショップで解放すると3秒ごとにボーナス獲得！（転生してもLv維持）</div>
+  <div class="robo-bar-wrap"><div id="robo-bar"></div></div>
+</div>
+
+<div id="reb">
+  <div>✨ 所持金: <b><span id="gd">0</span>個</b>（効率: <span id="bn">+0%</span>）</div>
+  <button id="rBtn">🔄 転生する（金 +<span id="gg">0</span>個）</button>
+  <div id="gr" style="font-size:11px;color:#795548;margin-top:5px"></div>
+</div>
+
+<!-- 1. ミニゲーム -->
+<h3 id="sec-minigame" class="sec-title">🎮 10秒グルメ早タップミニゲーム</h3>
+<div class="panel-card" style="background:linear-gradient(135deg,#fffde7,#fff3e0);border:2px solid #fbc02d">
+  <div style="font-size:12px;color:#5d4037;margin-bottom:4px">
+    残り時間: <b id="mg-time">10.0</b>秒 ｜ ヒット数: <b id="mg-hits">0</b>回 ｜ 最高記録: <b id="mg-best">0</b>回
+  </div>
+  <div id="mg-arena">
+    <div id="mg-target" style="left:50%;top:50%">🍣</div>
+  </div>
+  <button id="mg-start-btn" class="mini-btn" style="background:linear-gradient(180deg,#ffca28,#ffa000);border:2px solid #e65100;color:#fff">▶ ミニゲーム開始！</button>
+  <div style="font-size:10px;color:#795548;margin-top:5px">15回以上で所持数ボーナス、30回以上で金+1個GET！</div>
+</div>
+
+<!-- 2. ギャンブル・投資機能 -->
+<h3 id="sec-invest" class="sec-title">📈 ギャンブル・グルメ投資</h3>
+<div class="panel-card" style="background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #43a047">
+  <div style="font-size:12px;font-weight:bold;color:#1b5e20;margin-bottom:6px">🎲 黄金コインギャンブル（金 1個を賭けて2倍狙い・勝率50%）</div>
+  <div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px">
+    <button id="gamb-high" class="mini-btn" style="background:#fff;border:2px solid #2e7d32;color:#2e7d32">🐉 表（2倍チャンス）</button>
+    <button id="gamb-low" class="mini-btn" style="background:#fff;border:2px solid #0288d1;color:#0288d1">🍤 裏（2倍チャンス）</button>
+  </div>
+  <div style="font-size:12px;font-weight:bold;color:#1b5e20;border-top:1px dashed #a5d6a7;padding-top:8px;margin-bottom:6px">
+    📊 グルメ投資マーケット（5秒ごとに価格変動）
+  </div>
+  <div id="stock-list" style="text-align:left;font-size:11px"></div>
+</div>
+
+<!-- 3. レイドボス共闘 -->
+<h3 id="sec-raid" class="sec-title">🐉 レイドボス共闘バトル</h3>
+<div class="panel-card" style="background:linear-gradient(135deg,#fce4ec,#f8bbd0);border:2px solid #c2185b">
+  <div style="font-weight:bold;font-size:13px;color:#880e4f" id="raid-name">🐉 巨大ギガオムライス竜（レイドLv.1）</div>
+  <div style="font-size:11px;color:#4a148c;margin:4px 0">
+    ボスHP: <b id="raid-hp">0</b> / <b id="raid-maxhp">0</b> ｜ 討伐数: <b id="raid-kills">0</b>体
+  </div>
+  <div style="width:92%;height:11px;background:rgba(136,14,79,0.2);border-radius:6px;margin:6px auto;overflow:hidden">
+    <div id="raid-bar" style="width:100%;height:100%;background:linear-gradient(90deg,#ec407a,#ad1457);transition:width 0.15s"></div>
+  </div>
+  <div style="font-size:10px;color:#6a1b9a;margin-bottom:6px" id="raid-party">共闘シェフ隊が毎秒自動で援護攻撃中！</div>
+  <button id="raid-atk-btn" class="mini-btn" style="background:linear-gradient(180deg,#ec407a,#ad1457);border:2px solid #880e4f;color:#fff">⚔️ 必殺クッキング攻撃！</button>
+</div>
+
+<!-- 🧪 秘伝の調味料ラボ -->
+<h3 id="sec-spice" class="sec-title">🧪 秘伝の調味料ラボ（完成: <span id="recipe-cnt">0</span> / 8・永久バフ！）</h3>
+<div class="panel-card" style="background:linear-gradient(135deg,#fff8e1,#ffecb3);border:2px solid #ffa000">
+  <div style="font-size:11px;color:#6d4c41;margin-bottom:6px">✨ 画面にランダム出現する光る調味料をタップして集めよう！<br>素材を2〜3個選んで「合成」すると<b>永久ボーナス</b>が解放されます</div>
+  <div id="spice-inv" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px"></div>
+  <div style="background:#fff;border:2px dashed #ffb300;border-radius:12px;padding:8px;margin-bottom:8px">
+    <div style="font-size:11px;font-weight:bold;color:#e65100;margin-bottom:4px">🍲 合成鍋（最大3つ選択）</div>
+    <div id="mix-slots" style="font-size:22px;min-height:32px;letter-spacing:4px">（空っぽ）</div>
+    <div style="margin-top:6px;display:flex;justify-content:center;gap:6px">
+      <button id="mix-btn" style="padding:6px 14px;font-size:12px;font-weight:bold;background:linear-gradient(180deg,#ffb74d,#f57c00);border:2px solid #e65100;border-radius:8px;color:#fff;cursor:pointer">🔥 合成する！</button>
+      <button id="mix-clear" style="padding:6px 10px;font-size:12px;font-weight:bold;background:#eee;border:1px solid #bbb;border-radius:8px;color:#555;cursor:pointer">リセット</button>
+    </div>
+  </div>
+  <div id="recipe-list" style="display:grid;grid-template-columns:repeat(2,1fr);gap:5px;text-align:left;font-size:10px"></div>
+</div>
+
+<!-- 👑 グルメ審査員ボスバトル -->
+<div class="panel-card" style="margin-top:14px;background:#ffebee;border:2px solid #e53935">
+  <div style="font-weight:bold;font-size:14px;color:#b71c1c">👑 グルメ審査員ボスバトル（撃破数: <span id="boss-win">0</span>体 / 全効率+<span id="boss-bonus">0</span>%）</div>
+  <div id="boss-info" style="font-size:12px;color:#4e342e;margin:5px 0"></div>
+  <div id="boss-bar-wrap" style="display:none;width:90%;height:10px;background:#ffcdd2;border-radius:6px;margin:6px auto;overflow:hidden"><div id="boss-bar" style="width:100%;height:100%;background:#d32f2f;transition:width 0.1s"></div></div>
+  <button id="boss-btn" style="padding:7px 16px;font-weight:bold;background:linear-gradient(180deg,#ef5350,#d32f2f);border:2px solid #b71c1c;border-radius:10px;color:#fff;cursor:pointer">⚔️ ボスに挑戦！（30秒勝負）</button>
+</div>
+
+<!-- 📝 デイリーミッション -->
+<h3 class="sec-title">📝 デイリーミッション（毎日リセット・報酬で金GET！）</h3>
+<div id="daily-box" class="panel-card" style="padding:10px;background:rgba(255,255,255,0.92);border:2px solid #66bb6a"></div>
+
+<!-- 🌳 スキルツリー -->
+<h3 id="sec-skills" class="sec-title">🌳 スキルツリー（残りSP: <span id="sp-cnt" style="color:#d84315">0</span> / LvUPで+1）</h3>
+<div id="skill-box" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-width:340px;margin:8px auto;scroll-margin-top:54px"></div>
+
+<!-- 🎰 料理人ガチャ -->
+<h3 id="sec-gacha" class="sec-title">🎰 伝説の料理人ガチャ（所持キャラで永久効率UP！）</h3>
+<div class="panel-card" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7);border:2px solid #8e24aa">
+  <div style="font-size:12px;color:#4a148c;margin-bottom:8px">ガチャボーナス合計: <b>+<span id="gacha-bonus">0</span>%</b></div>
+  <div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px">
+    <button id="gacha-1" style="flex:1;padding:8px 4px;font-weight:bold;font-size:12px;background:#fff;border:2px solid #8e24aa;border-radius:10px;color:#6a1b9a;cursor:pointer">🎰 1回引く<br>(金 2個)</button>
+    <button id="gacha-10" style="flex:1;padding:8px 4px;font-weight:bold;font-size:12px;background:linear-gradient(180deg,#ba68c8,#8e24aa);border:2px solid #4a148c;border-radius:10px;color:#fff;cursor:pointer">✨ 10連ガチャ<br>(金 18個)</button>
+  </div>
+  <div id="gacha-list" style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;font-size:10px"></div>
+</div>
+
+<h3 class="sec-title">✨ ゴールドショップ（転生しても永久に残る）</h3><div id="gshop"></div>
+<h3 class="sec-title">🛒 通常ショップ</h3><div id="shop"></div>
+<h3 class="sec-title">📖 食べ物図鑑（<span id="dc">1</span> / 30）</h3><div id="dex"></div>
+<h3 class="sec-title">🏅 実績トロフィー（<span id="ac-cnt">0</span> / 16・1個につき効率+5%）</h3>
+<div id="ach-box" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;max-width:340px;margin:8px auto"></div>
+
+<!-- 🏆 全国オンラインランキング -->
+<h3 id="sec-rank" class="sec-title">🏆 全国オンラインランキング</h3>
+<div id="rank-box">
+  <div class="rank-tabs">
+    <button class="rtab active" data-type="total">👑 累計</button>
+    <button class="rtab" data-type="time">🕒 プレイ時間</button>
+    <button class="rtab" data-type="rta">⚡ 1億最速</button>
+  </div>
+  <div id="rank-list">読み込み中...</div>
+  <div style="margin:6px 0;font-size:12px;color:#5d4037">💬 ひとこと: <b id="my-comment">よろしく！</b> <button id="edit-comment-btn" style="font-size:11px;padding:2px 8px;border-radius:8px;border:1px solid #ff9800;background:#fff8e1;cursor:pointer">✏️編集</button></div>
+  <button id="send-rank-btn">📤 自分の記録を全国送信</button>
+</div>
+
+<!-- 5. 機能リクエストアンケート -->
+<h3 id="sec-survey" class="sec-title">💌 機能リクエストアンケート</h3>
+<div class="panel-card" style="background:rgba(255,255,255,0.95);border:2px solid #26a69a;text-align:left">
+  <div style="font-size:11px;color:#004d40;margin-bottom:6px">「こういう料理や機能がほしい！」というアイデアを送れます（端末内に保存＆テキストコピー可能）</div>
+  <select id="survey-cat" style="width:100%;padding:6px;border-radius:8px;border:1px solid #80cbc4;margin-bottom:6px;font-size:12px">
+    <option value="新料理・新ステージ">🍽️ 新料理・新ステージ</option>
+    <option value="ミニゲーム・イベント">🎮 ミニゲーム・イベント</option>
+    <option value="ショップ・バランス調整">🛒 ショップ・バランス調整</option>
+    <option value="その他・UI改善">✨ その他・UI改善</option>
+  </select>
+  <textarea id="survey-input" rows="2" maxlength="140" placeholder="例：激辛カレーのステージや、新しいミニゲームを追加してほしい！" style="width:100%;padding:7px;border-radius:8px;border:1px solid #80cbc4;font-size:12px;resize:vertical"></textarea>
+  <div style="display:flex;gap:6px;margin-top:6px">
+    <button id="survey-send" class="mini-btn" style="flex:1;background:linear-gradient(180deg,#26a69a,#00897b);border:1px solid #00695c;color:#fff">📨 送信する</button>
+    <button id="survey-copy" class="mini-btn" style="background:#e0f2f1;border:1px solid #4db6ac;color:#004d40">📋 まとめコピー</button>
+  </div>
+  <div id="survey-history" style="margin-top:8px;font-size:11px;color:#37474f"></div>
+</div>
+
+<div style="max-width:340px;margin:16px auto 6px;padding:10px;background:rgba(255,255,255,0.85);border:2px solid #bcaaa4;border-radius:14px">
+  <div style="font-weight:bold;font-size:13px;color:#5d4037;margin-bottom:6px">💾 データ引き継ぎ（セーブコード）</div>
+  <button id="export-btn" style="padding:6px 10px;font-size:12px;font-weight:bold;background:#fff8e1;border:2px solid #ffb74d;border-radius:8px;cursor:pointer;margin-right:4px">📋 コードを発行</button>
+  <button id="import-btn" style="padding:6px 10px;font-size:12px;font-weight:bold;background:#e1f5fe;border:2px solid #4fc3f7;border-radius:8px;cursor:pointer">📥 コードを入力</button>
+</div>
+<br>
+<button id="rst" style="font-size:11px;color:#777;background:none;border:1px solid #ccc;border-radius:6px;padding:4px 10px;cursor:pointer">🗑️ データを完全にリセット</button>
+
+<script>
+const $ = id => document.getElementById(id);
+const BLOB_URL = "https://ntfy.sh/manpuku_gourmet_eps_rank_98241";
+const SAVE_KEY = "fc_save_zeta_1";
+const ROBO_MAX = 50;
+
+let pName = "", lv = 1, sc = 0, tt = 0, bp = 1, ba = 0, bm = 1, gd = 0, tgd = 0, mx = 0, vw = 0;
+let gClick = 0, gAuto = 0, gMul = 1, gBonus = 0.1, roboLv = 0, roboCost = 2, roboSec = 0;
+let playSec = 0, rtaSec = null, rankTab = "total", onlineList = [], myComment = "よろしく！";
+let combo = 0, comboTimer = 0;
+let uCnt = Array(18).fill(0), gCnt = Array(6).fill(0);
+let clkCnt = 0, ach = Array(16).fill(false), lastTime = Date.now();
+let skills = Array(7).fill(0), gachaOwned = Array(9).fill(0);
+let bossLv = 0, bossActive = false, bossRemain = 0, bossTarget = 0, bossStartTt = 0;
+let dailyDate = "", dailyTap = 0, dailyReb = 0, dailyClaimed = [false, false, false];
+let spiceInv = Array(13).fill(0), mixSel = [], recipesDone = Array(8).fill(false), spiceTotalGot = 0;
+
+// 新機能ステート
+let mgBest = 0, mgActive = false, mgHits = 0, mgTimeLeft = 0;
+let stocks = [
+  { id: "yatai", name: "🏪 屋台株", price: 10, held: 0 },
+  { id: "spice", name: "🧂 スパイス先物", price: 25, held: 0 },
+  { id: "galaxy", name: "🌌 銀河フーズ", price: 60, held: 0 }
+];
+let raidLv = 1, raidKills = 0, raidMaxHp = 100000, raidHp = 100000;
+let surveyList = [];
+let isImporting = false;
+
+function showMsg(text, ms = 3000) {
+  $("msg").textContent = text;
+  if (ms > 0) {
+    clearTimeout(showMsg._t);
+    showMsg._t = setTimeout(() => { if ($("msg").textContent === text) $("msg").textContent = ""; }, ms);
+  }
+}
+
+function fmt(n) {
+  if (!isFinite(n)) return "∞（測定不能）";
+  if (n < 10) return (Math.round(n * 10) / 10).toString();
+  if (n < 1e4) return Math.floor(n).toLocaleString();
+  const u = ["", "万", "億", "兆", "京", "垓", "秭", "穣", "溝", "澗", "正", "載", "極", "恒河沙", "阿僧祇", "那由他", "不可思議", "無量大数"];
+  let i = 0;
+  while (n >= 1e4 && i < u.length - 1) { n /= 1e4; i++; }
+  return (n >= 1e4 ? n.toExponential(2) : (Math.floor(n * 100) / 100)) + u[i];
+}
+
+function fmtTime(sec) {
+  if (sec === null || sec === undefined) return "未達成";
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+  const pad = v => String(v).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+// 🧂 調味料リスト（13種）
+const spiceDefs = [
+  ["🧂", "しお"], ["🌶️", "とうがらし"], ["🧄", "にんにく"], ["🧅", "たまねぎ"], ["🫚", "しょうが"],
+  ["🌿", "ハーブ"], ["🍋", "レモン"], ["🧈", "バター"], ["🍯", "はちみつ"], ["🫒", "オリーブ"],
+  ["🥫", "トマト缶"], ["🍶", "秘伝の酒"], ["🫙", "熟成みそ"]
+];
+
+// 🧪 秘伝レシピ（8種・単一定義）
+const recipeDefs = [
+  { name: "🔥 激辛ラー油", ing: [1, 2], hint: "🌶️ ＋ ？｜ピリッと香ばしい中華の定番", desc: "クリック効率 +50%（永久）" },
+  { name: "🍯 ハニーバター", ing: [7, 8], hint: "🧈 ＋ ？｜甘くて濃厚な背徳の味", desc: "自動生産 +50%（永久）" },
+  { name: "🍋 香草レモン塩", ing: [0, 5, 6], hint: "🧂 ＋ 🌿 ＋ ？｜お肉に合う爽やか3種", desc: "コンボ倍率上限 +1.0倍（永久）" },
+  { name: "🥫 濃厚デミグラス", ing: [3, 7, 10], hint: "🧅 ＋ 🥫 ＋ ？｜洋食屋さんのコク深いソース", desc: "全生産効率 +40%（永久）" },
+  { name: "🍶 黄金の照り焼きダレ", ing: [4, 8, 11], hint: "🫚 ＋ 🍶 ＋ ？｜甘辛く照りが出る和の秘伝", desc: "転生時の金獲得 +25%（永久）" },
+  { name: "🫒 地中海マリネ液", ing: [2, 5, 9], hint: "🫒 ＋ 🧄 ＋ ？｜香り高いイタリアンの基本", desc: "ロボット獲得量 +50%（永久）" },
+  { name: "🫙 特製ピリ辛肉みそ", ing: [1, 4, 12], hint: "🫙 ＋ 🌶️ ＋ ？｜ご飯が止まらない発酵の力", desc: "スキル全効果 +25%（永久）" },
+  { name: "👑 究極の万能スパイス", ing: [0, 6, 9], hint: "🧂 ＋ 🫒 ＋ ？｜神々も唸る奇跡の調合", desc: "全生産効率 ×2倍（永久）" }
+];
+
+const shopRanks = [
+  [0, "🏪 ボロ屋台", 1.0],
+  [1e5, "🚐 キッチンカー", 1.2],
+  [1e8, "🍜 街の定食屋", 1.5],
+  [1e11, "🍽️ 人気レストラン", 2.0],
+  [1e14, "🏨 五つ星ホテル", 3.0],
+  [1e17, "🏰 王宮の晩餐館", 5.0],
+  [1e21, "🌌 銀河グルメ帝国", 10.0],
+  [1e50, "🪐 次元超越レストラン", 25.0],
+  [1e95, "✨ 聖域の天空キッチン", 60.0],
+  [1e135, "👑 宇宙創造の美食神殿", 150.0]
+];
+
+function getShopRank() {
+  let r = shopRanks[0];
+  for (let i = shopRanks.length - 1; i >= 0; i--) {
+    if (tt >= shopRanks[i][0]) { r = shopRanks[i]; break; }
+  }
+  return r;
+}
+
+const gachaPool = [
+  ["N", "🧑‍🍳 見習いコック", 0.05, 25],
+  ["N", "🥖 街のパン屋さん", 0.05, 25],
+  ["N", "🍜 ラーメン店主", 0.05, 20],
+  ["R", "🍣 頑固な寿司職人", 0.15, 10],
+  ["R", "🍰 天才パティシエ", 0.15, 10],
+  ["SR", "👑 宮廷料理長", 0.40, 4],
+  ["SR", "🤖 AIグルメ調理師", 0.40, 4],
+  ["UR", "🐉 伝説の龍神シェフ", 1.20, 1],
+  ["UR", "🌌 宇宙創造の美食神", 2.00, 1]
+];
+
+const gachaFactor = () => 1 + gachaPool.reduce((sum, g, i) => sum + gachaOwned[i] * g[2], 0);
+const bossFactor = () => 1 + bossLv * 0.25;
+const skillAmp = () => recipesDone[6] ? 1.25 : 1.0;
+const skillAllFactor = () => 1 + skills[2] * 0.25 * skillAmp();
+const recipeAllFactor = () => (recipesDone[3] ? 1.4 : 1.0) * (recipesDone[7] ? 2.0 : 1.0);
+const comboCap = () => 2.0 + skills[4] * 0.5 * skillAmp() + (recipesDone[2] ? 1.0 : 0);
+const comboFactor = () => 1 + Math.min(comboCap(), Math.floor(combo / 10) * (0.1 + skills[4] * 0.02 * skillAmp()));
+const achFactor = () => 1 + ach.filter(Boolean).length * 0.05;
+const goldFactor = () => 1 + gd * (gBonus + skills[3] * 0.02 * skillAmp());
+const mul = () => bm * gMul * goldFactor() * achFactor() * getShopRank()[2] * gachaFactor() * bossFactor() * skillAllFactor() * recipeAllFactor();
+const ap = () => (bp + gClick) * mul() * comboFactor() * (1 + skills[0] * 0.3 * skillAmp()) * (recipesDone[0] ? 1.5 : 1.0);
+const aa = () => (ba + gAuto) * mul() * (1 + skills[1] * 0.3 * skillAmp()) * (recipesDone[1] ? 1.5 : 1.0);
+const roboMul = () => roboLv === 0 ? 0 : +((1.2 + (roboLv - 1) * 0.1) * (1 + (skills[5] || 0) * 0.2 * skillAmp()) * (recipesDone[5] ? 1.5 : 1.0)).toFixed(2);
+
+const sts = [
+  [0, "食パン", "🍞", "linear-gradient(180deg,#fff8e1,#ffe082)"],
+  [1e4, "おにぎり", "🍙", "linear-gradient(180deg,#e8f5e9,#a5d6a7)"],
+  [3e5, "ドーナツ", "🍩", "linear-gradient(180deg,#fce4ec,#f48fb1)"],
+  [1e7, "ソフトクリーム", "🍦", "linear-gradient(180deg,#e0f7fa,#80deea)"],
+  [1e9, "ショートケーキ", "🍰", "linear-gradient(180deg,#fff0f5,#ff80ab)"],
+  [1e11, "ピザ", "🍕", "linear-gradient(180deg,#ffebee,#ef9a9a)"],
+  [1e12, "おだんご", "🍡", "linear-gradient(180deg,#f1f8e9,#c5e1a5)"],
+  [1e13, "ローストチキン", "🍗", "linear-gradient(180deg,#fff3e0,#ffcc80)"],
+  [1e14, "パンケーキ", "🥞", "linear-gradient(180deg,#fffde7,#fff59d)"],
+  [1e15, "お寿司", "🍣", "linear-gradient(180deg,#e0f2f1,#80cbc4)"],
+  [1e16, "カレーライス", "🍛", "linear-gradient(180deg,#fff8e1,#ffb74d)"],
+  [1e17, "ラーメン", "🍜", "linear-gradient(180deg,#fbe9e7,#ff8a65)"],
+  [1e18, "スパゲッティ", "🍝", "linear-gradient(180deg,#fff3e0,#ffb74d)"],
+  [1e21, "ハンバーガー", "🍔", "linear-gradient(180deg,#ede7f6,#b39ddb)"],
+  [1e25, "特上お弁当", "🍱", "linear-gradient(135deg,#fff9c4,#ffd54f,#ff8f00)"],
+  [1e31, "焼き餃子", "🥟", "linear-gradient(180deg,#fff3e0,#ffab91)"],
+  [1e38, "大エビフライ", "🍤", "linear-gradient(180deg,#fffde7,#ffe082)"],
+  [1e45, "特製寄せ鍋", "🍲", "linear-gradient(180deg,#fbe9e7,#ffab91)"],
+  [1e52, "チーズフォンデュ", "🫕", "linear-gradient(180deg,#fffde7,#fff176)"],
+  [1e59, "骨付きマンガ肉", "🍖", "linear-gradient(180deg,#efebe9,#bcaaa4)"],
+  [1e66, "霜降りステーキ", "🥩", "linear-gradient(180deg,#ffebee,#e57373)"],
+  [1e73, "特大タラバガニ", "🦀", "linear-gradient(180deg,#fbe9e7,#ff8a65)"],
+  [1e80, "オマール海老", "🦞", "linear-gradient(180deg,#fce4ec,#f06292)"],
+  [1e87, "高級シャンパン", "🍾", "linear-gradient(180deg,#f3e5f5,#ce93d8)"],
+  [1e95, "✨黄金プリン", "🍮", "linear-gradient(120deg,#fff9c4,#ffd54f,#ffab40,#ffe082)", true],
+  [1e104, "✨宝石カップケーキ", "🧁", "linear-gradient(120deg,#f8bbd0,#e1bee7,#b2ebf2,#fff9c4)", true],
+  [1e113, "✨銀河パフェ", "🍨", "linear-gradient(120deg,#c5cae9,#b3e5fc,#f8bbd0,#d1c4e9)", true],
+  [1e122, "✨禁断のショコラ", "🍫", "linear-gradient(120deg,#d7ccc8,#ffe082,#ffab91,#bcaaa4)", true],
+  [1e131, "✨祝福のケーキ", "🎂", "linear-gradient(120deg,#ffecb3,#f8bbd0,#c8e6c9,#b3e5fc)", true],
+  [1e140, "👑究極の天空ラーメン", "🍜", "linear-gradient(120deg,#ffe082,#ff8a65,#f48fb1,#81d4fa,#fff59d)", true]
+];
+
+const gUpg = [
+  ["🗡️ 黄金の包丁(永久クリック+100)", 1, 0, 100],
+  ["👨‍🍳 黄金シェフ(永久自動+500/秒)", 3, 1, 500],
+  ["👑 黄金の王冠(永久効率 ×2倍)", 10, 2, 2],
+  ["💎 賢者の金貨(金1個効率 +5%)", 25, 3, 0.05],
+  ["🧪 調味料センサー(出現率UP/最大5)", 15, 4, 1],
+  ["⚡ 超光速コンロ(永久効率 ×1.5倍)", 40, 5, 1.5]
+];
+
+const upg = [
+  [0, "🔪 良い包丁(+1)", 10, 10, 0, 1],
+  [100, "🧑‍🍳 バイト(+5/秒)", 50, 50, 1, 5],
+  [1e3, "🔥 業務用コンロ(+30)", 300, 300, 0, 30],
+  [1e4, "🏭 巨大工場(+200/秒)", 2e3, 2e3, 1, 200],
+  [1e5, "⚙️ 自動調理機(+3,000)", 3e4, 3e4, 0, 3e3],
+  [1e6, "🚚 全国チェーン網(+3万/秒)", 3e5, 3e5, 1, 3e4],
+  [1e7, "🚀 グルメ宇宙船(+50万/秒)", 3e6, 3e6, 1, 5e5],
+  [1e10, "🪐 惑星キッチン(+1億)", 2e9, 2e9, 0, 1e8],
+  [1e12, "☄️ 彗星オーブン(+20億/秒)", 2e11, 2e11, 1, 2e9],
+  [1e13, "🌌 銀河工場(+500億/秒)", 2e12, 2e12, 1, 5e10],
+  [1e16, "⏳ タイムマシン(+100兆)", 2e15, 2e15, 0, 1e14],
+  [1e19, "👑 神様の食卓(+10京/秒)", 2e18, 2e18, 1, 1e17],
+  [1e22, "✨ 宇宙創造レシピ(+100垓)", 2e21, 2e21, 0, 1e22],
+  [1e32, "💥 ビッグバン釜戸(+10秭)", 2e31, 2e31, 0, 1e31],
+  [1e48, "🧬 次元融合キッチン(+100溝/秒)", 2e47, 2e47, 1, 1e46],
+  [1e66, "🌀 ブラックホール鍋(+10極/秒)", 2e65, 2e65, 1, 1e64],
+  [1e88, "👼 天界のフルコース(+1e86)", 2e87, 2e87, 0, 1e86],
+  [1e115, "♾️ 創世のグルメ神殿(+1e113/秒)", 2e114, 2e114, 1, 1e113]
+];
+
+function save() {
+  if (isImporting) return;
+  lastTime = Date.now();
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      pName, myComment, lv, sc, tt, bp, ba, bm, gd, tgd, mx, vw,
+      gClick, gAuto, gMul, gBonus, roboLv, roboCost, playSec, rtaSec,
+      onlineList, uCnt, gCnt, clkCnt, ach, lastTime, skills, gachaOwned,
+      bossLv, dailyDate, dailyTap, dailyReb, dailyClaimed,
+      spiceInv, recipesDone, spiceTotalGot,
+      mgBest, stocks, raidLv, raidKills, raidMaxHp, raidHp, surveyList,
+      c: upg.map(u => u[3]), gc: gUpg.map(g => g[1])
+    }));
+  } catch (e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem("fc_save_rank3");
+    const d = JSON.parse(raw);
+    if (!d) return;
+    pName = d.pName || "";
+    myComment = d.myComment || "よろしく！";
+    if ($("my-comment")) $("my-comment").textContent = myComment;
+    lv = d.lv || 1; sc = d.sc || 0; tt = d.tt || 0;
+    bp = d.bp || 1; ba = d.ba || 0; bm = d.bm || 1;
+    gd = d.gd || 0; tgd = d.tgd || gd; mx = d.mx || 0; vw = d.vw || 0;
+    gClick = d.gClick || 0; gAuto = d.gAuto || 0; gMul = d.gMul || 1; gBonus = d.gBonus || 0.1;
+    roboLv = d.roboLv || 0; roboCost = 2 + roboLv * 2;
+    playSec = d.playSec || 0; rtaSec = (d.rtaSec !== undefined) ? d.rtaSec : null;
+    clkCnt = d.clkCnt || 0; lastTime = d.lastTime || Date.now();
+    if (Array.isArray(d.onlineList)) onlineList = d.onlineList;
+    if (Array.isArray(d.uCnt)) d.uCnt.forEach((v, i) => { if (i < uCnt.length) uCnt[i] = v; });
+    if (Array.isArray(d.gCnt)) d.gCnt.forEach((v, i) => { if (i < gCnt.length) gCnt[i] = v; });
+    if (Array.isArray(d.ach)) d.ach.forEach((v, i) => { if (i < ach.length) ach[i] = v; });
+    if (Array.isArray(d.skills)) d.skills.forEach((v, i) => { if (i < skills.length) skills[i] = v; });
+    if (Array.isArray(d.gachaOwned)) d.gachaOwned.forEach((v, i) => { if (i < gachaOwned.length) gachaOwned[i] = v; });
+    if (Array.isArray(d.spiceInv)) d.spiceInv.forEach((v, i) => { if (i < spiceInv.length) spiceInv[i] = v; });
+    if (Array.isArray(d.recipesDone)) d.recipesDone.forEach((v, i) => { if (i < recipesDone.length) recipesDone[i] = v; });
+    spiceTotalGot = d.spiceTotalGot || 0;
+    bossLv = d.bossLv || 0;
+    dailyDate = d.dailyDate || ""; dailyTap = d.dailyTap || 0; dailyReb = d.dailyReb || 0;
+    if (Array.isArray(d.dailyClaimed)) dailyClaimed = d.dailyClaimed;
+    if (d.c) d.c.forEach((c, i) => { if (upg[i]) upg[i][3] = c; });
+    if (d.gc) d.gc.forEach((c, i) => { if (gUpg[i]) gUpg[i][1] = c; });
+    mgBest = d.mgBest || 0;
+    if (Array.isArray(d.stocks)) {
+      d.stocks.forEach((s, i) => { if (stocks[i] && s) { stocks[i].price = Math.max(1, Number(s.price) || stocks[i].price); stocks[i].held = Math.max(0, Math.floor(Number(s.held) || 0)); } });
+    }
+    raidLv = d.raidLv || 1;
+    raidKills = d.raidKills || 0;
+    raidMaxHp = d.raidMaxHp || Math.floor(100000 * Math.pow(8, raidLv - 1));
+    raidHp = (typeof d.raidHp === "number") ? d.raidHp : raidMaxHp;
+    if (Array.isArray(d.surveyList)) surveyList = d.surveyList.slice(0, 20);
+    let realMx = 0;
+    for (let i = sts.length - 1; i >= 0; i--) { if (tt >= sts[i][0]) { realMx = i; break; } }
+    if (mx > realMx) { mx = vw = realMx; }
+  } catch (e) {}
+}
+
+// モーダル＆ドロワー制御
+$("start-btn").onclick = () => {
+  pName = $("init-name").value.trim() || "ゲスト";
+  $("p-name").textContent = pName;
+  $("name-modal").classList.remove("show");
+  save(); renderRank();
+};
+$("menu-btn").onclick = () => {
+  $("nav-drawer").classList.add("open");
+  $("drawer-backdrop").classList.add("open");
+};
+const closeDrawer = () => {
+  $("nav-drawer").classList.remove("open");
+  $("drawer-backdrop").classList.remove("open");
+};
+$("close-drawer").onclick = closeDrawer;
+$("drawer-backdrop").onclick = closeDrawer;
+document.querySelectorAll(".drawer-link").forEach(btn => {
+  btn.onclick = () => {
+    closeDrawer();
+    const target = document.querySelector(btn.dataset.jump);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+});
+
+// お知らせ
+const notiData = [
+  { id: "v_zeta_1", date: "2026/12/20", title: "⚡ 大型進化！Ver.ζ 公開！", body: "① 🎮 10秒ミニゲーム実装！<br>② 📈 ギャンブル＆グルメ投資実装！<br>③ 🐉 レイドボス共闘バトル実装！<br>④ ☰ 右上三本線メニュー＆💌 アンケート機能追加！" },
+  { id: "v_eps_1", date: "2026/12/13", title: "🧪 新アプデ！Ver.ε 公開！", body: "ステージ30拡張・調味料ラボ・上位施設＆実績16種を実装しました！" }
+];
+if (localStorage.getItem("fc_read_noti") === notiData[0].id) $("noti-dot").style.display = "none";
+$("noti-btn").onclick = () => {
+  $("noti-list").innerHTML = notiData.map(n => `<div style="background:#fff;border:1px solid #ffe0b2;border-radius:10px;padding:8px;margin-bottom:8px"><div style="font-size:10px;color:#8d6e63">${n.date}</div><div style="font-weight:bold;color:#d84315;margin:2px 0">${n.title}</div><div>${n.body}</div></div>`).join("");
+  $("noti-modal").classList.add("show");
+  $("noti-dot").style.display = "none";
+  localStorage.setItem("fc_read_noti", notiData[0].id);
+};
+$("close-noti").onclick = () => $("noti-modal").classList.remove("show");
+
+const lvReq = l => Math.floor(100 * Math.pow(2.2, l - 1));
+function updateLevel() {
+  let newLv = 1;
+  while (tt >= lvReq(newLv)) newLv++;
+  if (newLv > lv) { lv = newLv; showMsg(`🎊 レベルアップ！Lv.${lv} になった！`); save(); }
+  $("p-lv").textContent = lv;
+  const prevGoal = lv === 1 ? 0 : lvReq(lv - 1), nextGoal = lvReq(lv);
+  $("exp-bar").style.width = Math.min(100, Math.max(0, ((tt - prevGoal) / (nextGoal - prevGoal)) * 100)) + "%";
+  $("exp-text").textContent = `次のLvまで: あと ${fmt(nextGoal - tt)}`;
+}
+function updateRoboUI() {
+  if (roboLv === 0) {
+    $("robo-lv-badge").textContent = `未解放 (Lv.0/${ROBO_MAX})`;
+    $("robo-desc").innerHTML = `ゴールドショップで解放すると3秒ごとに生産力の <b>1.2倍</b> を獲得！`;
+    $("robo-bar").style.width = "0%";
+  } else {
+    $("robo-lv-badge").textContent = roboLv >= ROBO_MAX ? `Lv.MAX (50/50)` : `Lv.${roboLv} / ${ROBO_MAX}`;
+    $("robo-desc").innerHTML = `稼働中：3秒ごとに <b>${roboMul()}倍（+${fmt(Math.max(ap(), aa()) * roboMul())}）</b> を自動獲得！`;
+  }
+}
+function calcGold() {
+  let s = sc, e = 0, r = 1e9 * Math.pow(1.25, tgd);
+  while (s >= r) { s -= r; e++; r *= 1.25; }
+  if (recipesDone[4]) e = Math.ceil(e * 1.25);
+  return { e, rem: r - s, req: r };
+}
+function calcTenCost(currentCost) {
+  let total = 0, c = currentCost;
+  for (let i = 0; i < 10; i++) { total += c; c = Math.floor(c * 1.5); }
+  return { total, nextCost: c };
+}
+
+function upd() {
+  $("sc").textContent = fmt(sc);
+  $("tt").textContent = fmt(tt);
+  $("pw").textContent = fmt(ap());
+  $("au").textContent = fmt(aa());
+  $("gd").textContent = fmt(gd);
+  $("play-time").textContent = fmtTime(playSec);
+  if (rtaSec === null && tt >= 1e8) {
+    rtaSec = playSec;
+    showMsg(`⚡ 祝・1億到達！記録 ${fmtTime(rtaSec)}！`, 4000);
+    save();
+  }
+  $("rta-time").textContent = fmtTime(rtaSec);
+  const pct = Math.round(gd * (gBonus + skills[3] * 0.02 * skillAmp()) * 100);
+  $("bn").textContent = pct <= 10000 ? "+" + pct.toLocaleString() + "%" : fmt(goldFactor()) + "倍";
+  updateLevel();
+  updateRoboUI();
+  const sr = getShopRank();
+  $("shop-rank-badge").textContent = `${sr[1]}（全効率 ×${sr[2].toFixed(1)}倍）`;
+  const g = calcGold();
+  $("gg").textContent = fmt(g.e);
+  $("rBtn").disabled = g.e < 1;
+  $("gr").textContent = `次の金まで: あと ${fmt(g.rem)}（必要: ${fmt(g.req)}）`;
+  for (let i = sts.length - 1; i >= 0; i--) {
+    if (tt >= sts[i][0]) {
+      if (i > mx) { mx = vw = i; showMsg(`🎉「${sts[i][1]}」が図鑑に登録された！`); drawDex(); save(); }
+      break;
+    }
+  }
+  drawSt(); drawShop(); drawGShop();
+  renderSkills(); renderGacha(); renderDaily(); renderStocks(); renderRaid();
+}
+
+function drawSt() {
+  const c = sts[vw];
+  $("st").textContent = vw + 1; $("stName").textContent = c[1]; $("btn").textContent = c[2];
+  document.body.style.background = c[3];
+  if (c[4]) document.body.classList.add("sp-bg"); else document.body.classList.remove("sp-bg");
+  $("prev").disabled = vw === 0; $("next").disabled = vw >= mx;
+  $("nx").textContent = mx + 1 < sts.length ? "あと " + fmt(sts[mx + 1][0] - tt) : "MAX達成！";
+}
+function drawDex() {
+  $("dex").innerHTML = ""; $("dc").textContent = mx + 1;
+  sts.forEach((s, i) => {
+    const d = document.createElement("div");
+    if (i <= mx) { d.className = "card"; d.innerHTML = `<span class="emo">${s[2]}</span>No.${i + 1}<br>${s[1]}`; d.onclick = () => { vw = i; drawSt(); }; }
+    else { d.className = "card lk"; d.innerHTML = `<span class="emo">❓</span>No.${i + 1}<br>累計${fmt(s[0])}`; }
+    $("dex").appendChild(d);
+  });
+}
+
+// 調味料ラボ
+function renderSpiceLab() {
+  $("recipe-cnt").textContent = recipesDone.filter(Boolean).length;
+  $("spice-inv").innerHTML = spiceDefs.map((s, i) => {
+    const cnt = spiceInv[i] || 0;
+    const selCnt = mixSel.filter(x => x === i).length;
+    const avail = cnt - selCnt;
+    return `<button onclick="pickSpice(${i})" ${avail <= 0 ? "disabled" : ""} style="padding:4px 1px;border-radius:8px;border:1px solid ${avail > 0 ? '#ffa000' : '#ddd'};background:${avail > 0 ? '#fff' : '#f5f5f5'};font-size:15px;cursor:${avail > 0 ? 'pointer' : 'default'}">${s[0]}<div style="font-size:9px;font-weight:bold;color:#5d4037">${avail}</div></button>`;
+  }).join("");
+  $("mix-slots").textContent = mixSel.length === 0 ? "（下の調味料をタップして選択）" : mixSel.map(i => spiceDefs[i][0]).join(" ＋ ");
+  $("recipe-list").innerHTML = recipeDefs.map((r, i) => {
+    const done = recipesDone[i];
+    return `<div style="padding:5px;border-radius:8px;border:1px solid ${done ? '#ff8f00' : '#e0e0e0'};background:${done ? '#fff' : 'rgba(255,255,255,0.55)'};color:${done ? '#3e2723' : '#795548'}"><b>${done ? r.name : '❓ 未発見レシピ'}</b><br><span style="font-size:9px">${done ? r.ing.map(x => spiceDefs[x][0]).join("＋") + "｜" + r.desc : "ヒント: " + r.hint}</span></div>`;
+  }).join("");
+}
+window.pickSpice = i => {
+  const selCnt = mixSel.filter(x => x === i).length;
+  if ((spiceInv[i] || 0) - selCnt > 0 && mixSel.length < 3) { mixSel.push(i); renderSpiceLab(); }
+};
+$("mix-clear").onclick = () => { mixSel = []; renderSpiceLab(); };
+$("mix-btn").onclick = () => {
+  if (mixSel.length < 2) { showMsg("⚠️ 調味料を2〜3個選んでください！", 2500); return; }
+  const sorted = [...mixSel].sort((a, b) => a - b);
+  const matchIdx = recipeDefs.findIndex(r => r.ing.length === sorted.length && r.ing.every((v, idx) => v === sorted[idx]));
+  mixSel.forEach(i => spiceInv[i] = Math.max(0, (spiceInv[i] || 0) - 1));
+  mixSel = [];
+  if (matchIdx !== -1) {
+    if (!recipesDone[matchIdx]) {
+      recipesDone[matchIdx] = true;
+      alert(`🎊 新レシピ発見！！\n【${recipeDefs[matchIdx].name}】が完成しました！\n永久効果: ${recipeDefs[matchIdx].desc}`);
+    } else {
+      const bonus = Math.max(ap(), aa()) * 15;
+      sc += bonus; tt += bonus;
+      showMsg(`✨「${recipeDefs[matchIdx].name}」再調合！ボーナス +${fmt(bonus)} 獲得！`);
+    }
+  } else {
+    showMsg("💨 煙が出た…この組み合わせでは失敗！ヒントを見て試そう");
+  }
+  renderSpiceLab(); upd(); save();
+};
+
+function spawnGoldenSpice() {
+  if (document.querySelector(".golden-spice")) return;
+  const idx = Math.floor(Math.random() * spiceDefs.length);
+  const el = document.createElement("div");
+  el.className = "golden-spice";
+  el.textContent = spiceDefs[idx][0];
+  el.style.left = (12 + Math.random() * 72) + "vw";
+  el.style.top = (18 + Math.random() * 58) + "vh";
+  let clicked = false;
+  el.onclick = () => {
+    if (clicked) return;
+    clicked = true;
+    spiceInv[idx] = (spiceInv[idx] || 0) + 1;
+    spiceTotalGot++;
+    const bonus = Math.max(ap(), aa()) * 10;
+    sc += bonus; tt += bonus;
+    showMsg(`✨ レア調味料「${spiceDefs[idx][0]}${spiceDefs[idx][1]}」＋ボーナス ${fmt(bonus)} 獲得！`, 3200);
+    el.remove();
+    renderSpiceLab(); upd(); save();
+  };
+  document.body.appendChild(el);
+  setTimeout(() => { if (!clicked && el.parentNode) el.remove(); }, 9500);
+}
+
+function drawGShop() {
+  $("gshop").innerHTML = "";
+  const rb = document.createElement("button"); rb.className = "gbtn robo";
+  if (roboLv >= ROBO_MAX) {
+    rb.textContent = `🤖 調理ロボット Lv.MAX (50/50達成！)`; rb.disabled = true;
+  } else {
+    rb.disabled = gd < roboCost;
+    rb.textContent = `${roboLv === 0 ? "🤖 調理ロボットを解放" : `🤖 調理ロボット強化 Lv.${roboLv}→${roboLv + 1}`}（必要: 金 ${fmt(roboCost)}個）`;
+    rb.onclick = () => {
+      if (gd >= roboCost && roboLv < ROBO_MAX) {
+        gd -= roboCost; roboLv++; roboCost = 2 + roboLv * 2;
+        showMsg(`🤖 調理ロボットが Lv.${roboLv} になった！`, 2500);
+        upd(); save();
+      }
+    };
+  }
+  $("gshop").appendChild(rb);
+  gUpg.forEach((g, idx) => {
+    const cnt = gCnt[idx] || 0;
+    const isMax = g[2] === 4 && cnt >= 5;
+    const b = document.createElement("button"); b.className = "gbtn";
+    b.disabled = isMax || gd < g[1];
+    b.textContent = isMax ? `${g[0]} [MAX達成！]` : `${g[0]} [${cnt}個]（必要: 金 ${fmt(g[1])}個）`;
+    b.onclick = () => {
+      if (!isMax && gd >= g[1]) {
+        gd -= g[1]; gCnt[idx] = cnt + 1;
+        if (g[2] === 0) gClick += g[3];
+        else if (g[2] === 1) gAuto += g[3];
+        else if (g[2] === 2 || g[2] === 5) gMul *= g[3];
+        else if (g[2] === 3) gBonus += g[3];
+        g[1] = Math.ceil(g[1] * (g[2] === 5 ? 4 : 2));
+        upd(); save();
+      }
+    };
+    $("gshop").appendChild(b);
+  });
+}
+
+function drawShop() {
+  $("shop").innerHTML = ""; let lk = false;
+  upg.forEach((u, idx) => {
+    if (tt >= u[0]) {
+      const row = document.createElement("div"); row.className = "shop-row";
+      const b = document.createElement("button"); b.className = u[4] === 2 ? "sbtn mul" : "sbtn"; b.disabled = sc < u[3];
+      b.textContent = `${u[1]} [${uCnt[idx] || 0}個]（コスト: ${fmt(u[3])}）`;
+      b.onclick = () => {
+        if (sc >= u[3]) {
+          sc -= u[3]; uCnt[idx] = (uCnt[idx] || 0) + 1;
+          if (u[4] === 0) bp += u[5]; else if (u[4] === 1) ba += u[5]; else if (u[4] === 2) bm *= u[5];
+          u[3] = Math.floor(u[3] * (u[4] === 2 ? 5 : 1.5));
+          upd(); save();
+        }
+      };
+      row.appendChild(b);
+      if (u[4] !== 2) {
+        const ten = calcTenCost(u[3]);
+        if (sc >= ten.total) {
+          const b10 = document.createElement("button"); b10.className = "x10-btn"; b10.innerHTML = `×10個<br>(${fmt(ten.total)})`;
+          b10.onclick = () => {
+            if (sc >= ten.total) {
+              sc -= ten.total; uCnt[idx] = (uCnt[idx] || 0) + 10;
+              if (u[4] === 0) bp += u[5] * 10; else if (u[4] === 1) ba += u[5] * 10;
+              u[3] = ten.nextCost;
+              upd(); save();
+            }
+          };
+          row.appendChild(b10);
+        }
+      }
+      $("shop").appendChild(row);
+    } else if (!lk) {
+      lk = true;
+      const p = document.createElement("p"); p.style.cssText = "color:#888;font-size:12px"; p.textContent = `🔒 次は累計 ${fmt(u[0])} で解放`;
+      $("shop").appendChild(p);
+    }
+  });
+}
+
+function spawnDropFoods(x, y) {
+  const emoji = sts[vw][2], count = 4 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < count; i++) {
+    const f = document.createElement("span"); f.className = "drop-food"; f.textContent = emoji;
+    f.style.left = x + "px"; f.style.top = y + "px";
+    f.style.setProperty("--dx", ((Math.random() - 0.5) * 130) + "px");
+    f.style.setProperty("--rot", ((Math.random() - 0.5) * 240) + "deg");
+    $("area").appendChild(f); setTimeout(() => f.remove(), 750);
+  }
+}
+
+// 統合クリック処理
+$("area").onclick = e => {
+  clkCnt++; dailyTap++; combo++; comboTimer = 15;
+  $("combo-text").textContent = `${combo} COMBO (クリック ×${comboFactor().toFixed(1)}倍)`;
+  $("combo-bar").style.width = "100%";
+  const g = ap();
+  sc += g; tt += g;
+  $("btn").classList.remove("pop"); void $("btn").offsetWidth; $("btn").classList.add("pop");
+  const r = $("area").getBoundingClientRect();
+  const x = e.clientX ? e.clientX - r.left : 125, y = e.clientY ? e.clientY - r.top : 90;
+  spawnDropFoods(x, y);
+  const s = document.createElement("span"); s.className = "fnum"; s.textContent = "+" + fmt(g); s.style.left = x + "px"; s.style.top = y + "px";
+  $("area").appendChild(s); setTimeout(() => s.remove(), 700);
+  upd();
+};
+
+// 転生（全18施設をリセット）
+$("rBtn").onclick = () => {
+  const g = calcGold(); if (g.e < 1) return;
+  if (confirm(`転生して金を ${fmt(g.e)} 個獲得しますか？\n（ロボットのLvやゴールド強化はそのまま維持されます）`)) {
+    gd += g.e; tgd += g.e; dailyReb++;
+    sc = 0; bp = 1; ba = 0; bm = 1;
+    uCnt = Array(upg.length).fill(0);
+    upg.forEach(u => u[3] = u[2]);
+    showMsg(`✨ 転生完了！金を ${fmt(g.e)} 個獲得！`);
+    upd(); save();
+  }
+};
+
+// 1. ミニゲーム処理
+function moveMgTarget() {
+  const arena = $("mg-arena"), tgt = $("mg-target");
+  const maxX = Math.max(30, arena.clientWidth - 36);
+  const maxY = Math.max(30, arena.clientHeight - 36);
+  tgt.style.left = (24 + Math.random() * (maxX - 24)) + "px";
+  tgt.style.top = (24 + Math.random() * (maxY - 24)) + "px";
+  tgt.textContent = sts[vw][2];
+}
+$("mg-start-btn").onclick = () => {
+  if (mgActive) return;
+  mgActive = true; mgHits = 0; mgTimeLeft = 10;
+  $("mg-start-btn").disabled = true;
+  $("mg-hits").textContent = "0";
+  $("mg-time").textContent = "10.0";
+  moveMgTarget();
+};
+$("mg-target").onclick = () => {
+  if (!mgActive) return;
+  mgHits++;
+  $("mg-hits").textContent = mgHits;
+  moveMgTarget();
+};
+function finishMiniGame() {
+  mgActive = false;
+  $("mg-start-btn").disabled = false;
+  if (mgHits > mgBest) mgBest = mgHits;
+  $("mg-best").textContent = mgBest;
+  if (mgHits >= 15) {
+    const bonus = Math.max(ap(), aa()) * mgHits * 5;
+    sc += bonus; tt += bonus;
+    if (mgHits >= 30) {
+      gd += 1; tgd += 1;
+      alert(`🏆 ミニゲーム大記録 ${mgHits}回！\n所持数 +${fmt(bonus)} ＆ 金 +1個 獲得！`);
+    } else {
+      alert(`🎉 ミニゲーム終了！${mgHits}回ヒット！\n所持数 +${fmt(bonus)} 獲得！`);
+    }
+  } else {
+    alert(`⏰ 終了！${mgHits}回ヒット（15回以上でボーナス獲得！）`);
+  }
+  upd(); save();
+}
+
+// 2. ギャンブル・投資処理
+function playCoinGamble(pick) {
+  if (gd < 1) { showMsg("⚠️ 金が1個以上必要です！", 2500); return; }
+  gd -= 1;
+  const win = Math.random() < 0.5;
+  const side = win ? pick : (pick === "表" ? "裏" : "表");
+  if (win) {
+    gd += 2; tgd += 1;
+    showMsg(`🎲「${side}」が出た！大当たりで金 +2個 獲得！`, 3200);
+  } else {
+    showMsg(`🎲「${side}」が出た…残念！金 1個を失った`, 3200);
+  }
+  upd(); save();
+}
+$("gamb-high").onclick = () => playCoinGamble("表");
+$("gamb-low").onclick = () => playCoinGamble("裏");
+
+function renderStocks() {
+  $("stock-list").innerHTML = stocks.map((s, i) => `
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #c8e6c9;border-radius:8px;padding:5px 7px;margin-bottom:5px">
+      <div><b>${s.name}</b><br><span style="color:#555">価格: 金 <b>${s.price}</b>個 / 保有: <b>${s.held}</b>株</span></div>
+      <div style="display:flex;gap:4px">
+        <button onclick="buyStock(${i})" ${gd < s.price ? "disabled" : ""} style="padding:4px 8px;font-size:10px;font-weight:bold;border-radius:6px;border:1px solid #2e7d32;background:#e8f5e9;color:#1b5e20;cursor:pointer">買う</button>
+        <button onclick="sellStock(${i})" ${s.held <= 0 ? "disabled" : ""} style="padding:4px 8px;font-size:10px;font-weight:bold;border-radius:6px;border:1px solid #d84315;background:#fbe9e7;color:#bf360c;cursor:pointer">売る</button>
+      </div>
+    </div>`).join("");
+}
+window.buyStock = i => {
+  const s = stocks[i];
+  if (gd >= s.price) { gd -= s.price; s.held++; upd(); save(); }
+};
+window.sellStock = i => {
+  const s = stocks[i];
+  if (s.held > 0) { s.held--; gd += s.price; tgd += s.price; upd(); save(); }
+};
+
+// 3. レイドボス共闘処理
+function renderRaid() {
+  const names = ["巨大ギガオムライス竜", "超絶メガカレー魔王", "宇宙キングハンバーグ", "神域のパフェドラゴ"];
+  const rName = names[(raidLv - 1) % names.length];
+  $("raid-name").textContent = `🐉 ${rName}（レイドLv.${raidLv}）`;
+  $("raid-hp").textContent = fmt(Math.max(0, raidHp));
+  $("raid-maxhp").textContent = fmt(raidMaxHp);
+  $("raid-kills").textContent = raidKills;
+  $("raid-bar").style.width = Math.max(0, Math.min(100, (raidHp / raidMaxHp) * 100)) + "%";
+}
+function damageRaid(dmg) {
+  if (dmg <= 0) return;
+  raidHp -= dmg;
+  if (raidHp <= 0) {
+    const rewardGold = 2 + Math.floor(raidLv * 1.5);
+    gd += rewardGold; tgd += rewardGold;
+    raidKills++; raidLv++;
+    raidMaxHp = Math.floor(100000 * Math.pow(8, raidLv - 1));
+    raidHp = raidMaxHp;
+    showMsg(`🐉 レイドボス撃破！報酬で金 +${rewardGold}個 獲得！`, 4000);
+    save();
+  }
+}
+$("raid-atk-btn").onclick = () => {
+  const atk = Math.max(10, ap() * 5);
+  damageRaid(atk);
+  renderRaid();
+};
+
+// ランキング
+$("edit-comment-btn").onclick = () => {
+  const c = prompt("ランキングに載せるひとことコメント（15文字まで）", myComment);
+  if (c !== null && c.trim() !== "") { myComment = c.trim().slice(0, 15); $("my-comment").textContent = myComment; save(); renderRank(); }
+};
+async function loadOnlineRank() {
+  try {
+    const res = await fetch(BLOB_URL + "/json?poll=1&since=all");
+    if (!res.ok) return;
+    const text = await res.text();
+    const map = {};
+    text.trim().split("\n").forEach(line => {
+      if (!line) return;
+      try {
+        const obj = JSON.parse(line);
+        if (obj.event === "message" && obj.message) {
+          const p = JSON.parse(obj.message);
+          if (p && p.name) {
+            const old = map[p.name];
+            const pTotal = Number(p.total) || 0;
+            const pTime = Number(p.time) || 0;
+            const pRta = (p.rta !== null && Number(p.rta) > 0) ? Number(p.rta) : null;
+            map[p.name] = {
+              name: p.name,
+              comment: p.comment || (old ? old.comment : ""),
+              total: Math.max(old ? old.total : 0, pTotal),
+              time: Math.max(old ? old.time : 0, pTime),
+              rta: (old && old.rta && (!pRta || old.rta < pRta)) ? old.rta : pRta
+            };
+          }
+        }
+      } catch (e) {}
+    });
+    onlineList = Object.values(map);
+    renderRank();
+  } catch (e) {}
+}
+function renderRank() {
+  const listEl = $("rank-list"); if (!listEl) return;
+  const meName = pName || "ゲスト", others = onlineList.filter(x => x.name !== meName);
+  const myData = { name: meName, comment: myComment, total: isFinite(tt) ? tt : Number.MAX_VALUE, time: playSec, rta: rtaSec, isMe: true };
+  let merged = [...others, myData];
+  if (rankTab === "total") merged.sort((a, b) => b.total - a.total);
+  else if (rankTab === "time") merged.sort((a, b) => b.time - a.time);
+  else if (rankTab === "rta") { merged = merged.filter(x => x.rta !== null && x.rta > 0); merged.sort((a, b) => a.rta - b.rta); }
+  if (merged.length === 0) { listEl.innerHTML = "<div style='padding:10px;color:#888'>まだ1億到達者がいません。一番乗りを目指そう！</div>"; return; }
+  listEl.innerHTML = merged.slice(0, 10).map((p, i) => {
+    const val = rankTab === "total" ? fmt(p.total) : (rankTab === "time" ? fmtTime(p.time) : fmtTime(p.rta));
+    const cmt = p.comment ? `<div style="font-size:10px;color:#795548;font-weight:normal">💬 ${p.comment}</div>` : "";
+    return `<div class="rank-row ${p.isMe ? 'me' : ''}" style="align-items:center"><div><b>${i + 1}位 ${p.name}${p.isMe ? ' (あなた)' : ''}</b>${cmt}</div><span>${val}</span></div>`;
+  }).join("");
+}
+document.querySelectorAll(".rtab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".rtab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); rankTab = btn.dataset.type; renderRank();
+  };
+});
+$("send-rank-btn").onclick = async () => {
+  const meName = (pName || "ゲスト").replace(/[\r\n]/g, "").slice(0, 10);
+  const safeCmt = (myComment || "").replace(/[\r\n]/g, "").slice(0, 15);
+  $("send-rank-btn").disabled = true; $("send-rank-btn").textContent = "送信中...";
+  try {
+    const payload = JSON.stringify({
+      name: meName,
+      comment: safeCmt,
+      total: isFinite(tt) ? tt : Number.MAX_VALUE,
+      time: Math.floor(Number(playSec) || 0),
+      rta: (rtaSec !== null && isFinite(rtaSec) && rtaSec > 0) ? Math.floor(Number(rtaSec)) : null
+    });
+    const putRes = await fetch(BLOB_URL, { method: "POST", body: payload });
+    if (putRes.ok) { await loadOnlineRank(); alert("全国オンラインランキングに3部門の記録を送信しました！"); }
+    else { alert("送信に失敗しました。(コード:" + putRes.status + ")"); }
+  } catch (e) { alert("通信エラーが発生しました: " + e.message); }
+  $("send-rank-btn").disabled = false; $("send-rank-btn").textContent = "📤 自分の記録を全国送信";
+};
+
+// 5. 機能リクエストアンケート
+function renderSurvey() {
+  if (!surveyList.length) {
+    $("survey-history").innerHTML = "<span style='color:#888'>まだリクエスト履歴はありません。</span>";
+    return;
+  }
+  $("survey-history").innerHTML = surveyList.map(item =>
+    `<div style="background:#f4fbfa;border:1px solid #b2dfdb;border-radius:8px;padding:5px 7px;margin-bottom:4px"><b>[${item.cat}]</b> ${item.text} <span style="color:#888;font-size:9px">(${item.date})</span></div>`
+  ).join("");
+}
+$("survey-send").onclick = () => {
+  const txt = $("survey-input").value.trim();
+  if (!txt) { showMsg("⚠️ 追加してほしい機能を入力してください！", 2500); return; }
+  const cat = $("survey-cat").value;
+  surveyList.unshift({ cat, text: txt, date: new Date().toLocaleDateString("ja-JP") });
+  surveyList = surveyList.slice(0, 20);
+  $("survey-input").value = "";
+  renderSurvey(); save();
+  showMsg("💌 アンケートを保存しました！ありがとう！");
+};
+$("survey-copy").onclick = () => {
+  if (!surveyList.length) { showMsg("⚠️ コピーする履歴がありません", 2000); return; }
+  const summary = surveyList.map(x => `・[${x.cat}] ${x.text} (${x.date})`).join("\n");
+  prompt("以下のアンケート内容をコピーしてください：", summary);
+};
+
+$("edit-name-btn").onclick = () => {
+  const n = prompt("新しいシェフ名を入力してください（10文字まで）", pName);
+  if (n !== null && n.trim() !== "") { pName = n.trim().slice(0, 10); $("p-name").textContent = pName; save(); renderRank(); }
+};
+$("prev").onclick = () => { if (vw > 0) { vw--; drawSt(); } };
+$("next").onclick = () => { if (vw < mx) { vw++; drawSt(); } };
+$("rst").onclick = () => {
+  if (confirm("データを完全に消去しますか？")) {
+    isImporting = true;
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem("fc_save_rank3");
+    alert("データを消去しました。ブラウザの更新ボタン（↻）を押して最初から始めてください。");
+  }
+};
+
+// セーブコード書き出し・読み込み
+$("export-btn").onclick = () => {
+  save();
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return alert("セーブデータがまだありません");
+  const data = JSON.parse(raw);
+  delete data.onlineList;
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  prompt("以下のセーブコードをすべてコピーして保管してください：", code);
+};
+$("import-btn").onclick = () => {
+  const code = prompt("引き継ぎたいセーブコードを貼り付けてください：");
+  if (!code || !code.trim()) return;
+  try {
+    const cleanCode = code.replace(/\s+/g, "");
+    const raw = decodeURIComponent(escape(atob(cleanCode)));
+    const d = JSON.parse(raw);
+    if (typeof d.tt !== "number") throw new Error();
+    d.lastTime = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+    load();
+    if (pName) { $("p-name").textContent = pName; $("name-modal").classList.remove("show"); }
+    drawDex(); renderSpiceLab(); renderSurvey(); upd(); checkAch(); renderRank();
+    alert("データの引き継ぎが完了しました！");
+  } catch (e) {
+    alert("セーブコードが正しくありません。文字が途中で切れていないか確認してください。");
+  }
+};
+
+// 実績（16種）
+const achList = [
+  ["👆 はじめの一歩", "100回タップ", () => clkCnt >= 100],
+  ["🔥 連打マスター", "1,000回タップ", () => clkCnt >= 1000],
+  ["🍰 スイーツ職人", "ショートケーキ到達", () => mx >= 4],
+  ["🍣 高級グルメ", "お寿司到達", () => mx >= 9],
+  ["🔄 転生の目覚め", "初めて転生する", () => tgd >= 1],
+  ["🤖 メカニック", "ロボットLv.10達成", () => roboLv >= 10],
+  ["⏱️ ベテラン料理人", "プレイ時間10分突破", () => playSec >= 600],
+  ["🍱 伝説の美食神", "特上お弁当到達", () => mx >= 14],
+  ["🧂 調味料ハンター", "光る調味料を初めて拾う", () => spiceTotalGot >= 1],
+  ["🧪 秘伝の調合師", "レシピ合成を3種達成", () => recipesDone.filter(Boolean).length >= 3],
+  ["👑 スパイスマスター", "全8種のレシピ完成", () => recipesDone.every(Boolean)],
+  ["🥟 点心マスター", "焼き餃子到達", () => mx >= 15],
+  ["🥩 肉汁の極み", "霜降りステーキ到達", () => mx >= 20],
+  ["🍮 スイーツの聖域", "黄金プリン(特殊背景)到達", () => mx >= 24],
+  ["🍜 宇宙一の満腹神", "究極の天空ラーメン到達", () => mx >= 29],
+  ["🎰 ガチャコレクター", "料理人ガチャ全種コンプ", () => gachaOwned.every(c => c >= 1)]
+];
+
+function checkAch() {
+  let changed = false;
+  achList.forEach((a, i) => {
+    if (!ach[i] && a[2]()) {
+      ach[i] = true; changed = true;
+      showMsg(`🏅 実績達成「${a[0]}」効率+5%！`, 3500);
+    }
+  });
+  if (changed) save();
+  const box = $("ach-box");
+  if (!box) return;
+  $("ac-cnt").textContent = ach.filter(Boolean).length;
+  box.innerHTML = achList.map((a, i) => `<div style="padding:6px;border-radius:10px;font-size:11px;border:2px solid ${ach[i] ? '#ffb300' : '#ccc'};background:${ach[i] ? '#fff8e1' : 'rgba(0,0,0,0.05)'};color:${ach[i] ? '#4e342e' : '#888'}"><b>${ach[i] ? a[0] : '🔒 ???'}</b><br><span style="font-size:10px">${a[1]}</span></div>`).join("");
+}
+
+// スキルツリー
+const skillDefs = [
+  ["👆 剛腕タップ", "クリック効率 +30%/Lv", 10],
+  ["⏱️ 高速ライン", "自動生産 +30%/Lv", 10],
+  ["👑 美食の極意", "全生産効率 +25%/Lv", 10],
+  ["✨ 黄金の錬金術", "金1個の効率 +2%/Lv", 10],
+  ["🔥 コンボ達人", "コンボ倍率上限UP", 5],
+  ["🤖 ロボット改造", "ロボ獲得量 +20%/Lv", 5],
+  ["🌙 放置の達人", "放置効率 +20%/Lv", 5]
+];
+const getFreeSP = () => Math.max(0, (lv - 1) - skills.reduce((a, b) => a + b, 0));
+
+function renderSkills() {
+  const sp = getFreeSP();
+  $("sp-cnt").textContent = sp;
+  $("skill-box").innerHTML = skillDefs.map((s, i) => {
+    const cur = skills[i] || 0, max = s[2], can = sp > 0 && cur < max;
+    return `<button onclick="buySkill(${i})" ${can ? "" : "disabled"} style="padding:7px 5px;border-radius:10px;font-size:11px;font-weight:bold;border:2px solid ${can ? '#43a047' : '#ccc'};background:${cur >= max ? '#e8f5e9' : '#fff'};color:#2e7d32;cursor:${can ? 'pointer' : 'default'}">${s[0]} (Lv.${cur}/${max})<br><span style="font-size:10px;color:#555">${s[1]}</span></button>`;
+  }).join("");
+}
+window.buySkill = i => {
+  if (getFreeSP() > 0 && skills[i] < skillDefs[i][2]) { skills[i]++; upd(); save(); }
+};
+
+// ガチャ
+function rollOneGacha() {
+  const totalW = gachaPool.reduce((s, g) => s + g[3], 0);
+  let r = Math.random() * totalW;
+  for (let i = 0; i < gachaPool.length; i++) {
+    r -= gachaPool[i][3];
+    if (r <= 0) { gachaOwned[i]++; return gachaPool[i]; }
+  }
+  gachaOwned[0]++; return gachaPool[0];
+}
+function renderGacha() {
+  const bonusPct = Math.round((gachaFactor() - 1) * 100);
+  $("gacha-bonus").textContent = bonusPct.toLocaleString();
+  $("gacha-1").disabled = gd < 2;
+  $("gacha-10").disabled = gd < 18;
+  $("gacha-list").innerHTML = gachaPool.map((g, i) => {
+    const cnt = gachaOwned[i];
+    const col = g[0] === "UR" ? "#ff6f00" : (g[0] === "SR" ? "#8e24aa" : (g[0] === "R" ? "#0288d1" : "#666"));
+    return `<div style="background:${cnt > 0 ? '#fff' : 'rgba(255,255,255,0.4)'};border:1px solid ${col};border-radius:8px;padding:4px 2px;color:${cnt > 0 ? '#3e2723' : '#999'}"><b style="color:${col}">[${g[0]}]</b> Lv.${cnt}<br>${g[1]}<br><span style="font-size:9px">+${Math.round(g[2] * 100)}%/体</span></div>`;
+  }).join("");
+}
+$("gacha-1").onclick = () => {
+  if (gd < 2) return;
+  gd -= 2; const res = rollOneGacha();
+  alert(`🎰 ガチャ結果！\n【${res[0]}】${res[1]} を仲間にした！`);
+  upd(); save();
+};
+$("gacha-10").onclick = () => {
+  if (gd < 18) return;
+  gd -= 18; const got = [];
+  for (let i = 0; i < 10; i++) { const res = rollOneGacha(); got.push(`【${res[0]}】${res[1]}`); }
+  alert(`✨ 10連ガチャ結果！\n` + got.join("\n"));
+  upd(); save();
+};
+
+// デイリーミッション
+function checkDailyReset() {
+  const today = new Date().toLocaleDateString("ja-JP");
+  if (dailyDate !== today) { dailyDate = today; dailyTap = 0; dailyReb = 0; dailyClaimed = [false, false, false]; }
+}
+function renderDaily() {
+  checkDailyReset();
+  const missions = [
+    ["👆 今日300回タップする", dailyTap, 300, 1],
+    ["🔥 今日1,500回タップする", dailyTap, 1500, 3],
+    ["🔄 今日1回転生する", dailyReb, 1, 5]
+  ];
+  $("daily-box").innerHTML = missions.map((m, i) => {
+    const done = m[1] >= m[2], claimed = dailyClaimed[i];
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 4px;border-bottom:1px solid #e8f5e9;font-size:12px"><div style="text-align:left"><b>${m[0]}</b><br><span style="font-size:10px;color:#666">進行: ${Math.min(m[1], m[2])} / ${m[2]}（報酬: 金+${m[3]}個）</span></div><button onclick="claimDaily(${i},${m[3]})" ${(!done || claimed) ? "disabled" : ""} style="padding:5px 10px;font-size:11px;font-weight:bold;border-radius:8px;border:none;background:${claimed ? '#ccc' : (done ? '#43a047' : '#ffe082')};color:${claimed ? '#666' : (done ? '#fff' : '#795548')};cursor:${(done && !claimed) ? 'pointer' : 'default'}">${claimed ? "受取済" : (done ? "🎁受取" : "未達成")}</button></div>`;
+  }).join("");
+}
+window.claimDaily = (i, reward) => {
+  if (!dailyClaimed[i]) { dailyClaimed[i] = true; gd += reward; tgd += reward; showMsg(`🎁 デイリー報酬で金 +${reward}個 獲得！`); upd(); save(); }
+};
+
+// グルメ審査員ボスバトル
+const bossNames = ["見習い審査員", "辛口グルメ評論家", "三つ星シェフ長", "食の鉄人", "伝説の美食王", "銀河グルメ皇帝"];
+const getBossGoal = () => Math.floor(5000 * Math.pow(12, bossLv));
+function renderBoss() {
+  $("boss-win").textContent = bossLv;
+  $("boss-bonus").textContent = bossLv * 25;
+  const bName = bossNames[Math.min(bossNames.length - 1, bossLv)] + ` Lv.${bossLv + 1}`;
+  if (!bossActive) {
+    $("boss-info").innerHTML = `次の相手: <b>${bName}</b><br>30秒以内に <b>${fmt(getBossGoal())}</b> 生産で勝利！（報酬: 金+${bossLv + 2}個）`;
+    $("boss-bar-wrap").style.display = "none";
+    $("boss-btn").style.display = "inline-block";
+  } else {
+    const made = tt - bossStartTt;
+    $("boss-info").innerHTML = `⚔️ <b>${bName}</b> と対決中！残り <b>${(bossRemain / 10).toFixed(1)}秒</b><br>達成度: <b>${fmt(made)} / ${fmt(bossTarget)}</b>`;
+    $("boss-bar-wrap").style.display = "block";
+    $("boss-bar").style.width = Math.min(100, (made / bossTarget) * 100) + "%";
+    $("boss-btn").style.display = "none";
+    if (made >= bossTarget) {
+      bossActive = false; const rew = bossLv + 2; bossLv++; gd += rew; tgd += rew;
+      alert(`🎉 ボス撃破！！\n${bName} に勝利しました！\n報酬: 金 +${rew}個 ＆ 全効率 +25%！`);
+      upd(); save();
+    }
+  }
+}
+$("boss-btn").onclick = () => {
+  if (bossActive) return;
+  bossActive = true; bossRemain = 300; bossTarget = getBossGoal(); bossStartTt = tt;
+  renderBoss();
+};
+
+// 初期ロード＆放置ボーナス
+load();
+if (pName) { $("p-name").textContent = pName; $("name-modal").classList.remove("show"); }
+drawDex(); renderSpiceLab(); renderSurvey(); upd(); renderRank(); checkAch(); renderBoss(); loadOnlineRank();
+
+const offSec = Math.min(28800, Math.floor((Date.now() - lastTime) / 1000));
+if (offSec >= 60 && aa() > 0) {
+  const offRate = 1 + (skills[6] || 0) * 0.2 * skillAmp();
+  const offGain = aa() * offSec * offRate;
+  sc += offGain; tt += offGain;
+  upd(); save();
+  setTimeout(() => alert(`💤 おかえりなさい！（放置効率 ${Math.round(offRate * 100)}%）\n留守中（${fmtTime(offSec)}）にシェフたちが\n「${fmt(offGain)}」作ってくれました！`), 400);
+}
+
+// 1秒ループ（自動生産・ロボ・調味料・レイド共闘・実績）
+let stockTick = 0;
+setInterval(() => {
+  playSec++;
+  if (aa() > 0) { sc += aa(); tt += aa(); }
+  if (roboLv > 0) {
+    roboSec++;
+    $("robo-bar").style.width = ((roboSec / 3) * 100) + "%";
+    if (roboSec >= 3) {
+      roboSec = 0;
+      const gain = Math.max(ap(), aa()) * roboMul();
+      sc += gain; tt += gain;
+      const s = document.createElement("span"); s.className = "fnum"; s.style.color = "#0288d1";
+      s.textContent = `🤖+${fmt(gain)}`; s.style.left = "125px"; s.style.top = "40px";
+      $("area").appendChild(s); setTimeout(() => s.remove(), 700);
+    }
+  }
+  // レイド共闘ダメージ
+  const allyDmg = Math.max(50, aa() * 0.5 + roboLv * 150);
+  damageRaid(allyDmg);
+
+  // 株価変動（5秒ごと）
+  stockTick++;
+  if (stockTick >= 5) {
+    stockTick = 0;
+    stocks.forEach(st => {
+      const rate = 0.75 + Math.random() * 0.55;
+      st.price = Math.max(2, Math.round(st.price * rate));
+    });
+  }
+
+  const spawnChance = 0.025 + (gCnt[4] || 0) * 0.01;
+  if (Math.random() < spawnChance) spawnGoldenSpice();
+
+  upd(); checkAch(); renderRank();
+}, 1000);
+
+// 100msループ（コンボ・審査員ボス・ミニゲームタイマー）
+setInterval(() => {
+  if (comboTimer > 0) {
+    comboTimer--;
+    $("combo-bar").style.width = ((comboTimer / 15) * 100) + "%";
+    if (comboTimer === 0) { combo = 0; $("combo-text").textContent = "0 COMBO (×1.0倍)"; }
+  }
+  if (bossActive) {
+    bossRemain--;
+    if (bossRemain <= 0) { bossActive = false; alert("⏰ 時間切れ…！パワーアップして再挑戦しよう！"); }
+    renderBoss();
+  }
+  if (mgActive) {
+    mgTimeLeft = Math.max(0, +(mgTimeLeft - 0.1).toFixed(1));
+    $("mg-time").textContent = mgTimeLeft.toFixed(1);
+    if (mgTimeLeft <= 0) finishMiniGame();
+  }
+}, 100);
+
+setInterval(save, 3000);
+</script>
+</body>
+</html>
